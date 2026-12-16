@@ -1,0 +1,594 @@
+'''# https://scrollspell.xyz
+
+## Marketing Brochure & Reusable Messaging Kit
+
+### Write once, publish everywhere.
+
+> **ScrollSpell is the calm, editorial-grade social publishing workspace that turns one idea into a coordinated, multi-platform release.**
+
+| At a glance | |
+|---|---|
+| **Category** | Social media scheduling · Multi-platform publishing · Organic analytics |
+| **Built for** | Creators, small businesses, social media managers, agencies, founders, e-commerce brands, coaches, and nonprofits |
+| **Formats** | Text · Image · Video |
+| **Networks** | 13 supported · 12 live today · Snapchat in beta · Telegram coming soon |
+| **Publishing modes** | Publish now · Schedule with timezone · Save as draft |
+| **Membership** | Pro required to connect channels and publish · 2-day trial with 2 connected accounts · Pro is $19/month for 5 accounts, Pro 15 is $35/month for 15 · no annual plan |
+| **Bonus** | Free, privacy-first browser tools — no account, no uploads, no watermarks |
+| **Support** | support@scrollspell.xyz |
+
+---
+
+## 1. The one-sentence pitch
+
+**ScrollSpell lets you write a post once, tailor it for each social network, and publish or schedule it everywhere from one calm composer.**
+
+---
+
+## 2. What ScrollSpell is
+
+ScrollSpell is a social media publishing workspace for people who would rather create than copy-paste.
+
+It brings the entire posting ritual into one place: a multi-format composer, per-account customization, timezone-aware scheduling, a queue you can actually manage, channel health monitoring, and organic analytics that show what happened after you hit publish.
+
+One idea goes in. A coordinated, multi-platform release comes out.
+
+ScrollSpell supports **13 social networks** — **12 live today**, with **Snapchat in beta** and **Telegram coming soon** — including TikTok, Instagram, YouTube, Facebook, LinkedIn, X, Threads, Pinterest, Reddit, Bluesky, and Discord.
+
+It also includes a growing suite of **free browser-based media tools** that run entirely on your device. No account. No uploads. No watermarks.
+
+---
+
+## 3. The problem
+
+Posting consistently across platforms is not hard because writing is hard. It is hard because everything around writing is fragmented.
+
+- One idea becomes five tabs, four uploads, and three caption rewrites.
+- Every network has its own character limit, media rule, and native setting.
+- Scheduling lives in one tool, analytics in another, and account health somewhere else.
+- A post fails silently on one platform while the others go live — and nobody notices until later.
+- Passwords and API keys get spread across tools that should never see them.
+- The work is repetitive, but the stakes are not: a missed post is a missed launch, a missed sale, or a missed moment.
+
+The result is a social presence that looks inconsistent, a calendar that is hard to trust, and a creator who spends more time managing platforms than making things worth posting.
+
+---
+
+## 4. The promise
+
+**ScrollSpell replaces the multi-tab grind with one repeatable ritual: connect, compose, customize, cast.**
+
+You get:
+
+- **One composer** for text, image, and video posts.
+- **One account picker** for every channel you have connected.
+- **One place to tailor** captions and native settings per account.
+- **One queue** for drafts, scheduled posts, published posts, failures, and partial successes.
+- **One clear outcome report** for every platform.
+- **One analytics view** for reach, engagement, views, and follower growth.
+
+And you get it in an interface that feels less like an enterprise dashboard and more like a beautifully organized writing desk.
+
+---
+
+## 5. Who should use ScrollSpell
+'''.
+
+
+'''
+
+# WatermarkFlow
+
+Two client-side video apps, one static site, **no build step at deploy time**.
+Everything is decoded, composited and encoded in the browser — nothing is uploaded.
+
+| Route | What it is | Engine |
+|---|---|---|
+| `/` | **WatermarkFlow** — burn a moving text/logo watermark into a video | WebCodecs (frame-accurate) with a MediaRecorder fallback |
+| `/editor` | **Editor** — join clips, trim, export one WebM | WebCodecs only |
+| `/scrollspell` | Static cross-promo page for ScrollSpell (sister app) | — |
+| `/blog/` | Guides (static HTML) | — |
+
+## Deploy
+
+Cloudflare Pages, output directory `public/` (see `wrangler.jsonc`). Nothing to
+install and nothing to compile: `public/tw.css` is precompiled and committed.
+
+- `public/_headers` — cache policy (assets are **not** content-hashed, so never
+  use `immutable`) + a few security headers.
+- `public/_redirects` — legacy `.html` URLs → the clean URLs; old `/studio`
+  links → `/` (the watermark app is the homepage).
+
+## File map
+
+| File | Purpose |
+|---|---|
+| `public/index.html`, `public/app.js` | Watermark tool (homepage app) |
+| `public/offline-export.js` | Watermark tool's smooth exporter (WebCodecs → WebM) |
+| `public/editor.html`, `public/editor.js` | Editor (timeline, trim, zoom) |
+| `public/editor-export.js` | Editor's exporter (WebCodecs → WebM) |
+| `public/vendor/webm-muxer-loader.js` | Loads webm-muxer (vendored first, CDN fallback) |
+| `public/site-chrome.js` | Shared navbar / footer / "how it works" modal |
+| `public/styles.css` | Hand-written CSS (anything Tailwind can't precompile) |
+| `public/tw.css` | **Generated** Tailwind 3.4.17 build — see below |
+| `public/posthog-init.js` | Analytics bootstrap |
+| `public/404.html`, `_headers`, `_redirects`, `sitemap.xml`, `robots.txt`, `og-image.png` | Site plumbing / SEO |
+
+## Tools (never deployed)
+
+`tools/` sits outside `public/`, so Cloudflare Pages never serves it.
+
+- `tools/og-image.py` — regenerates `public/og-image.png` (1200×630 share card).
+  Edit the `CONFIG` block for the copy, then `python tools/og-image.py`
+  (needs Pillow; falls back to DejaVu/any bold font off-Windows).
+- `tools/tailwind.config.js` + `tools/tw-input.css` — only for rebuilding
+  `public/tw.css` (see the next section).
+
+## The one gotcha: `tw.css` is precompiled
+
+Tailwind is **not** loaded at runtime. `public/tw.css` contains only the class
+tokens the HTML/JS actually use (~17 KB). If you add a Tailwind class to markup
+and nothing changes, the class is not in `tw.css`. Regenerate it:
+
+```
+npx --yes tailwindcss@3.4.17 -c tools/tailwind.config.js -i tools/tw-input.css -o public/tw.css --minify
+```
+
+Check the size afterwards: it should stay around 17–20 KB. A sudden jump means
+the content globs in `tools/tailwind.config.js` caught something unexpected.
+
+Anything dynamic (`classList.add('...')`, template literals building markup) has
+to be a *complete* class name in the source for Tailwind to see it — never build
+class names by concatenation.
+
+Styles that Tailwind can't produce at build time (e.g. `.tl-clip`, `.home-mark`)
+live in `public/styles.css`.
+
+## webm-muxer
+
+Both exporters mux with [webm-muxer](https://github.com/Vanilagy/webm-muxer)
+5.0.3. It is loaded through `public/vendor/webm-muxer-loader.js`, which prefers a
+vendored copy and falls back to jsDelivr. To make the site fully self-hosted
+(and remove the only third-party JS request):
+
+```
+cd public/vendor
+curl -L -O https://cdn.jsdelivr.net/npm/webm-muxer@5.0.3/build/webm-muxer.mjs
+```
+
+No code change needed. The console logs which copy was used.
+
+## Browser support
+
+The smooth/offline exporters need WebCodecs (`VideoEncoder`, `VideoFrame`,
+`AudioEncoder`) **and** an Opus encoder. In practice that means Chrome/Edge.
+Safari 16.4+ may work depending on version; Firefox generally cannot encode.
+The apps detect this at runtime:
+
+- Watermark tool → the WebCodecs button stays disabled with a message, and the
+  "legacy realtime export" (MediaRecorder) is offered instead.
+- Editor → export is unavailable (no fallback) and the button stays disabled.
+
+## Manual test checklist
+
+There is no automated suite; this is the smoke test before deploying.
+
+1. **Watermark app:** load an MP4, press Play (watermark follows), export, download, play it — audio present, watermark matches preview.
+2. **Watermark fallback:** same file, run "legacy realtime export".
+3. **Trims:** trim a clip, check `Total:`, export and confirm the cut points.
+4. **Editor:** two clips, trim, zoom, export — watch for audio/video drift.
+5. **Blocked CDN:** DevTools → block `cdn.jsdelivr.net` → reload → offline export button disables itself with an explanation; legacy export still works.
+6. **404:** open `/blog/nope` — the page must be styled, show the navbar/footer, and the brand icon must link home.
+7. **Share preview:** paste the URL into a social debugger (or `<meta>` inspector) — `og-image.png` must load.
+8. **Long watermark:** paste a long unbroken word (40+ characters) at size 160 — it must wrap/shrink inside the frame and keep moving instead of sticking at an edge.
+
+## Analytics
+
+`posthog-init.js` boots PostHog with the project's public token (safe to ship —
+it is a write-only ingestion key). Events carry counts, durations and dimensions;
+never filenames or file contents.
+
+## Conventions
+
+- Every page includes `site-chrome.js` (deferred) and `posthog-init.js`; nav,
+  footer and the modal are configured in one place (`SITE_CONFIG`).
+- Internal links use root-absolute clean URLs (`/about`, `/editor`, `/blog/`),
+  never `*.html`.
+- Page-specific Tailwind-free CSS goes in `styles.css`, not inline `<style>`.
+
+
+'''.
+
+
+'''
+# DEV NOTES — Controlador para Motorhome
+
+Personal notes for whoever picks this up next (most likely me, months from now).
+Goal: understand the project and run it **without re-reading the whole codebase**.
+
+App: React Native / Expo SDK 58 controller for a motorhome. Talks to an ESP32 over
+BLE (or Wi-Fi AP) to drive a window and a rear door, and reads temperature/humidity
+from the board.
+
+---
+
+## 1. TL;DR — the commands I actually need
+
+### Run it on the emulator (Expo Go, UI only, no Bluetooth)
+
+Git Bash:
+
+```bash
+# 1. boot the AVD
+/c/Users/p/AppData/Local/Android/Sdk/emulator/emulator.exe \
+  -avd Medium_Phone_API_36.0 -gpu host -no-audio -no-snapshot-load &
+
+# 2. Metro, in another terminal
+cd ~/Documents/estudios/01/projects/v2_ble_jamaesp32
+npx expo start --go --localhost
+
+# 3. once the emulator is up (~70 s), open the app
+adb wait-for-device
+adb reverse tcp:8081 tcp:8081
+adb shell am start -a android.intent.action.VIEW -d "exp://127.0.0.1:8081"
+```
+
+PowerShell equivalent for step 3 (same commands, no `&` needed if using `Start-Process`).
+
+### Build for the phone (real BLE test)
+
+```bash
+eas build --profile preview --platform android
+```
+
+`preview` = internal distribution + APK (`eas.json`), so it sideloads straight onto
+the phone. Install, open, connect to the ESP32.
+
+### Health check before any build
+
+```bash
+npx tsc --noEmit && npx expo lint
+```
+
+Both must exit 0. They have been clean as of the last change.
+
+---
+
+## 2. Project map — where things live
+
+```
+app/
+  _layout.tsx           root: MotorhomeProvider > AuthGate > Stack (+ como-usar route)
+  como-usar.tsx         help/onboarding page pushed from Ajustes
+  (tabs)/
+    _layout.tsx         tab bar (Actuadores / Temperatura / Ajustes), motor stop on tab change,
+                        root touch listeners for the multi-finger interlock
+    index.tsx           Actuadores: connection card + actuator controls
+    clima.tsx           Temperatura: hero temp, humidity, session min/max
+    ajustes.tsx         Ajustes: connection summary, help link, security, device, about+contact
+
+components/motorhome/   the app's own UI kit (the rest of components/ is unused template)
+  Screen.tsx            header + scroll body, safe-area aware
+  AppHeader.tsx         navy header, back/logo, connection pill
+  Card.tsx              Card, CardHeader (icon/iconBg/iconColor), Badge (tones)
+  PasswordField.tsx     labelled password input with eye toggle
+  AuthScreen.tsx        first-run onboarding (create password)
+  AuthGate.tsx          shows onboarding until authState === 'unlocked'
+
+contexts/MotorhomeContext.tsx   ALL state and side effects (BLE, Wi-Fi, relays, sensors,
+                               password). Screens are pure rendering.
+constants/theme.ts    COLORS + IconName — single source of truth for the visual language
+constants/app.ts      APP_NAME, CONTACT_EMAIL
+```
+
+Rule of thumb: **if it keeps running in the background or talks to hardware, it belongs
+in the context, not in a screen.** That's why temperature notifications keep arriving
+while you sit on Ajustes.
+
+---
+
+## 3. Architecture / why it is shaped this way
+
+- **One provider at the root.** A single `MotorhomeProvider` owns the BLE manager, the
+  relays, the sensor readings and the password state. Tabs are stateless views. Without
+  this, switching tabs would unmount the screen and the sensor subscription would die
+  (this was the original bug).
+- **Motors stop on tab change.** `(tabs)/_layout.tsx` calls `stopAllMotors()` whenever the
+  pathname changes, so you can never leave an actuator running on a screen you can't see.
+- **The interlock lives on the tabs root, not on the buttons.** See section 5.
+- **No demo mode.** Deliberate. See section 8.
+
+---
+
+## 4. Device contract (what the ESP32 expects)
+
+| Thing | Value |
+|---|---|
+| BLE device name | `Motorhome_Controller_ESP32` |
+| Service UUID | `4fafc201-1fb5-459e-8fcc-c5c9c331914b` |
+| Relay characteristic | `beb5483e-36e1-4688-b7f5-ea07361b26a8` |
+| Sensor characteristic | `beb5483e-36e1-4688-b7f5-ea07361b26a9` |
+| Relays on the board | 6 (`NUM_RELAYS`), 2 actuators × 2 relays used |
+
+**Relay command (write):** plaintext `R{index}:1` (on) / `R{index}:0` (off), then
+AES-CBC (key `0123456789abcdef`, iv `fedcba9876543210`, PKCS7) → Base64 → Base64 **again**
+for the BLE transport. Yes, the double encoding is intentional: ble-plx base64-encodes
+the payload it sends, and the firmware expects the *characters* of the Base64 string.
+
+**Relay state (notify):** `"0,1,0,0,0,0"` — comma-separated, exactly `NUM_RELAYS` entries.
+
+**Sensor (notify):** text containing `T:22.1` and `H:45.0`. Parsed with regex, so extra
+fields are ignored.
+
+**Wi-Fi fallback:** board exposes an AP at `192.168.4.1`.
+`GET /status` → `{ "states": [bool x6] }` (polled every 3 s),
+`GET /relay/{index}/{on|off|ping}` for commands.
+
+**Actuator mapping** (`MOTOR_CONFIG` in the context):
+
+| Label | Open relay | Close relay |
+|---|---|---|
+| Ventana | 0 | 1 |
+| Puerta trasera | 2 | 3 |
+
+Relays 4–5 exist on the board but are unused since "Motor 3" was dropped.
+
+**While a button is held** the app re-sends a `ping` every 500 ms and sends `off` on
+release. Hold-to-move is a hard requirement: the actuator must stop the moment the finger
+leaves the screen.
+
+---
+
+## 5. The safety interlock (the subtle part)
+
+Android delivers extra fingers to the view where the **first** finger went down, so
+`Pressable` cannot tell fingers apart — with two fingers down it mixes coordinates and a
+button could switch itself off and on. That's what made the old build dangerous.
+
+What the code does instead:
+
+- `onRootTouchStart` / `onRootTouchEnd` on the tabs root count **all** fingers on screen
+  (`nativeEvent.touches`).
+- A motor may run only while exactly **one** finger is on screen.
+- A second finger **anywhere** (including the tab bar) calls `emergencyStop()`: stops all
+  motors and sets `lockedRef` until every finger is lifted.
+- `useRef` (not state) for the running set, so the check is synchronous — state would be
+  one frame too late.
+- `beginMotor` also refuses if another motor is active: one actuator at a time, period.
+
+Behaviour to preserve when touching this code:
+
+1. Hold A, press B → both off, A must not restart.
+2. Hold A, tap empty screen / tab bar → A off, and it stays off while A is still held.
+3. Lift the second finger, A still held → nothing restarts. Release A, press again → works.
+4. Hold a single button for seconds → runs steadily, no flicker.
+
+---
+
+## 6. Password / onboarding — and why there is no lock screen
+
+Flow (`contexts/MotorhomeContext.tsx` + `components/motorhome/AuthScreen.tsx`):
+
+1. First launch, no stored record → `authState = 'setup'` → onboarding page.
+   Navy screen, brand block, form sheet with two password fields, inline validation
+   ("mínimo 4 caracteres", "las dos contraseñas deben ser iguales").
+2. Saving stores `{ v: 2, salt, hash }` in **SecureStore** (Android Keystore) and jumps
+   straight into the app.
+3. **Every later launch goes directly to Actuadores.** The password is never asked again.
+   This is a product decision, not an oversight: asking for a password before every
+   window/door command is terrible UX in a motorhome. Do not "fix" it into a lock screen.
+4. Deleting it: Ajustes → Seguridad → *Borrar contraseña* (asks for the current one) →
+   onboarding comes back.
+
+`AUTH_ENABLED` (top of the context) toggles the whole onboarding for design reviews.
+
+**Hashing:** one native SHA-256 over `salt:password` via `expo-crypto`.
+The previous implementation used PBKDF2 in pure JS (CryptoJS) and it **froze the UI for
+~30 s** on device while the JS thread blocked — that's why it was replaced. Old PBKDF2
+records (`{ salt, hash, iter }`) are still verifiable via `hashPasswordLegacy`, so a
+tester can always delete an old password.
+
+This password is a **convenience gate**, not a security boundary — the ESP32 does not
+check it. Real authentication has to happen in the firmware.
+
+---
+
+## 7. Design system
+
+Everything visual comes from `constants/theme.ts` (`COLORS`) and the `components/motorhome`
+kit. Rebranding = editing that one file.
+
+- Navy header with a blue glow circle, rounded bottom corners; white cards on `#F1F4F9`.
+- `CardHeader` takes `icon`, `title`, optional `right` badge, and `iconBg`/`iconColor`
+  (used for the amber warning card).
+- `Badge` tones: `success`, `warn`, `info`, `idle`.
+- Buttons: solid blue primary, ghost/outline secondary, red for destructive.
+- Copy is **Spanish (es-AR)** throughout, informal "tú".
+- Actuator labels are physical objects (Ventana, Puerta trasera) and actions are
+  Abrir/Cerrar — never Motor 1/2 or Izquierda/Derecha.
+
+---
+
+## 8. Traps already paid for (read before debugging)
+
+1. **Expo Go has no BLE native module.** `new BleManager()` throws; `createBleManager()`
+   returns `null` and the app still renders. Tapping "Conectar via BLE" shows a clear
+   alert instead of crashing. That is why the emulator always shows *Desconectado* — it is
+   not a bug. Real BLE only exists in a dev client / EAS build.
+2. **`slug` in app.json cannot be changed.** It is bound to the EAS project (`projectId`
+   `057e270e-…` → slug `esp32-led-controller`). Renaming the local slug makes every build
+   fail with *"Slug … does not match"*. The user-facing name is `"name"` — change that,
+   not the slug. A different slug means a brand-new Expo project (new projectId, new
+   keystore relationship, history reset).
+3. **Never rewrite files with PowerShell `Set-Content -NoNewline`.** It collapsed
+   `_layout.tsx` / `ajustes.tsx` into one line and swallowed the exports, producing
+   "missing the required default export" + "Element type is invalid". Use the editor.
+4. **Adding a route file requires a Metro restart** (`npx expo start --clear`) and an app
+   relaunch; Fast Refresh alone won't register it.
+5. **Keyboard on Android overlays the screen here** (window not resized), so the
+   onboarding hides the brand block when `keyboardDidShow` fires instead of relying on
+   `KeyboardAvoidingView`. That's why the form stays reachable.
+6. **Emulator flags matter:** `-gpu host` for smooth rendering on the Intel iGPU,
+   `-no-snapshot-load` for a clean boot (a resumed snapshot sometimes wakes up stale).
+7. **`npx expo export --platform web` is broken** (`react-native-web/dist/exports/AssetRegistry`).
+   Pre-existing, unrelated to the app, ignore it — this is an Android product.
+
+Useful adb tricks used during the redesign:
+
+```bash
+adb shell pm clear host.exp.exponent   # wipe Expo Go data -> re-trigger onboarding
+adb shell input tap X Y                # 1080x2400 device px, screenshots are 900x2000
+adb shell input text "1234"
+adb shell input keyevent 4             # close keyboard
+adb logcat -d -s ReactNativeJS:V | tail -40   # JS errors / console.warn
+```
+
+---
+
+## 9. Known pending items
+
+- `CONTACT_EMAIL` in `constants/app.ts` is still the placeholder taken from git config
+  (`62398984+ciruelosmf@users.noreply.github.com`). Replace with the real support inbox.
+- Nothing is committed yet — the whole redesign lives in the working tree.
+- Real-hardware test (BLE connect, relay timing, sensor notifications) is unverified; the
+  emulator can only prove the UI and the state machine.
+- Unused template leftovers still in `package.json` if bundle size ever matters:
+  `@react-native-async-storage/async-storage`, `react-native-permissions`,
+  `react-native-webview`, `expo-image`, `expo-symbols`, `expo-web-browser`, plus
+  `components/` template files and `constants/Colors.ts`.
+- The final store identity decision (`android.package` `com.ciruelosmf.esp32ledcontroller`)
+  must be made **before** the first Play Store upload — it cannot change afterwards.
+
+---
+
+## 10. Definition of done for this redesign
+
+- [x] Three tabs + help page, all on the shared design system
+- [x] Shared context so sensors survive tab switches
+- [x] Interlock covers the tab bar and empty screen
+- [x] Ventana / Puerta trasera with Abrir / Cerrar
+- [x] Onboarding once, never asked again, deletable from Ajustes
+- [x] `tsc` + `eslint` clean
+- [ ] Verified on the real device with the ESP32
+- [ ] Real support email
+- [ ] Commit + tag the version you build
+
+
+
+'''.
+
+
+'''
+# Weizmate Web
+
+Website for **Weizmate**, a Telegram AI bot (`@weizmate_bot`) that brings multiple AI models — Deepseek, Claude, GPT, and Grok — straight into Telegram, with custom personas, conversation memory, and credit-based plans.
+
+This repo contains the marketing pages, a per-user account page (Telegram WebApp), and an admin dashboard, plus the Cloudflare Pages Functions backend backed by a Neon Postgres database.
+
+## Features
+
+- **Multi-model switching** — chat with Deepseek, Claude, GPT, or Grok in the same conversation
+- **Custom personas** — save a system prompt to shape the assistant's tone and behavior
+- **Conversation memory** — the bot keeps recent context so you don't repeat yourself
+- **Flexible plans** — free daily credits, with Pro/Team upgrade paths
+- **User account page** — opened from the Telegram bot; shows plan, credits, model, profile, and a persona editor
+- **Admin dashboard** — API-key protected overview of users, plans, credits, and transactions
+
+## Project structure
+
+```
+public/                        # Static frontend (deployed as Cloudflare Pages)
+  index.html                   # Main marketing landing page
+  app.html                     # "My Account" page (Telegram WebApp)
+  admin.html                   # Admin dashboard
+  deepseek-in-telegram/        # SEO landing page (Deepseek)
+  chatgpt-telegram-bot/        # SEO landing page (ChatGPT)
+  claude-ai-telegram-bot/      # SEO landing page (Claude)
+  grok-ai-telegram-bot/        # SEO landing page (Grok)
+  how-to-use-grok-on-telegram/ # Guide landing page (Grok)
+  scrollspell/                 # Cross-promo page (ScrollSpell)
+  pricing/                     # Pricing page (Free / Pro / Team)
+  ai-girlfriend-on-telegram-bot/ # AI Girlfriend landing page (entertainment chat)
+  css/style.css
+  js/api.js                    # Shared API helper (Bearer auth, toast, formatting)
+  js/app.js                    # Account page logic
+  js/admin.js                  # Admin dashboard logic
+  js/footer.js                 # Shared footer (injected into all marketing pages)
+  js/analytics.js              # Google Analytics (GA4)
+  robots.txt / sitemap.xml
+
+functions/api/                 # Cloudflare Pages Functions backend
+  _middleware.js               # Auth middleware (Bearer ADMIN_KEY)
+  _db.js                       # Neon Postgres helper
+  verify.js                    # POST — verify Telegram WebApp init_data, return user
+  me/index.js                  # GET — current user (self-serve)
+  me/persona.js                # PATCH — update own persona
+  users.js                     # GET — list all users (admin)
+  user/[id].js                 # PATCH — edit user plan/credits/persona (admin)
+  stats.js                     # GET — aggregate user/credit stats (admin)
+  transactions.js              # GET — recent transactions (admin)
+```
+
+## Pages
+
+| Route | Purpose |
+|---|---|
+| `/` | Marketing landing page — hero, features, how it works, pricing, CTAs |
+| `/deepseek-in-telegram/` | SEO landing page targeting Deepseek-in-Telegram searches |
+| `/chatgpt-telegram-bot/` | SEO landing page targeting ChatGPT Telegram bot searches |
+| `/claude-ai-telegram-bot/` | SEO landing page targeting Claude (Anthropic) Telegram bot searches |
+| `/grok-ai-telegram-bot/` | SEO landing page targeting Grok (xAI) Telegram bot searches |
+| `/how-to-use-grok-on-telegram/` | Guide landing page for Grok on Telegram |
+| `/scrollspell/` | Cross-promo page for ScrollSpell, the social publishing workspace |
+| `/pricing/` | Pricing page — Free / Pro / Team plans, feature comparison table, FAQ |
+| `/ai-girlfriend-on-telegram-bot/` | AI Girlfriend landing page — entertainment-only chat companion, clear disclaimers |
+| `/app.html` | **My Account** — Telegram WebApp. Verifies identity via `init_data`, shows plan, remaining credits, model, profile, history limit, and a persona editor |
+| `/admin.html` | **Admin dashboard** — API-key login, stats cards, users table with edit modal, recent transactions |
+
+## Backend API
+
+Identity for self-serve endpoints is verified server-side by validating the Telegram WebApp `init_data` HMAC signature (`WebAppData` key). Admin endpoints require a `Bearer` token matching `ADMIN_KEY`.
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| POST | `/api/verify` | public | Verify Telegram `init_data`, return the user row |
+| GET | `/api/me` | public | Return the current user (same verification) |
+| PATCH | `/api/me/persona` | public | Update the current user's persona |
+| GET | `/api/users` | admin | List all users |
+| PATCH | `/api/user/:id` | admin | Update plan / credits / persona / model / language / history limit |
+| GET | `/api/stats` | admin | Total, free, and paid user counts; total credits |
+| GET | `/api/transactions` | admin | Last 100 transactions |
+
+Database (Neon Postgres):
+- `users` — `telegram_id`, `username`, `first_name`, `plan`, `credits_remaining`, `persona`, `preferred_model`, `language`, `history_limit`, `created_at`
+- `transactions` — `telegram_id`, `event_type`, `plan`, `amount` (cents), `created_at`
+
+## Environment variables
+
+Configure these as Cloudflare Pages secrets / local dev bindings:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | Neon Postgres connection string |
+| `TELEGRAM_TOKEN` | Bot token used to verify Telegram WebApp signatures |
+| `ADMIN_KEY` | Bearer token protecting admin endpoints |
+
+## Setup & deployment
+
+```bash
+npm install
+npx wrangler pages dev        # local development
+npx wrangler pages deploy     # deploy to Cloudflare Pages
+```
+
+Deployment is configured in `wrangler.jsonc` (`pages_build_output_dir: ./public`). The site runs at https://weizmate.online.
+
+## Tech stack
+
+- Cloudflare Pages + Pages Functions
+- Neon serverless Postgres (`@neondatabase/serverless`)
+- Vanilla HTML / CSS / JavaScript (no framework)
+- Google Analytics 4
+
+
+'''.
